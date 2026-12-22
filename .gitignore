@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Generated test output
+test/artifacts/
+test/last-run.log
+*.log
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

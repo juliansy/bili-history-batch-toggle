@@ -1,0 +1,22 @@
+{
+  "name": "bili-history-batch-toggle",
+  "version": "1.2.1",
+  "private": true,
+  "description": "在 B 站历史记录页用矩形框选或起止范围批量切换原生勾选状态的 Tampermonkey 用户脚本",
+  "license": "MIT",
+  "homepage": "https://github.com/juliansy/bili-history-batch-toggle",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juliansy/bili-history-batch-toggle.git"
+  },
+  "bugs": {
+    "url": "https://github.com/juliansy/bili-history-batch-toggle/issues"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/run-tests.mjs",
+    "capture": "node test/capture.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史记录 · 本地测试夹具</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body { margin: 0; background: #f6f7f8; color: #18191c; font: 14px/1.5 "PingFang SC", "Microsoft YaHei", sans-serif; }
+  button { font: inherit; }
+  .mock-topbar { height: 42px; display: flex; align-items: center; gap: 28px; padding: 0 30px; background: #18191c; color: #fff; font-weight: 600; }
+  .mock-topbar .brand { color: #fb7299; font-size: 18px; letter-spacing: -0.03em; }
+  .mock-topbar .muted { color: #a6abb0; font-weight: 400; font-size: 12px; margin-left: auto; }
+  .history-record { background: #fff; min-height: calc(100vh - 42px); padding-bottom: 90px; }
+  .history-topline { height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 32px; border-bottom: 1px solid #edf0f2; color: #61666d; }
+  .history-topline h1 { font-size: 16px; color: #18191c; margin: 0; font-weight: 600; }
+  .history-topline .crumb { font-size: 12px; }
+  .history-header-actions { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 32px; background: rgba(255,255,255,.97); border-bottom: 1px solid #eef1f3; }
+  .vui_button { height: 34px; padding: 0 14px; border: 1px solid #d9dee3; border-radius: 7px; background: #fff; color: #333b43; cursor: pointer; }
+  .vui_button:hover { border-color: #b9dce9; color: #0079b7; }
+  .batch-manage-btn { margin-left: auto; }
+  .selected-tip { font-size: 13px; color: #61666d; margin-right: 10px; }
+  .selected-tip strong { color: #18191c; font-variant-numeric: tabular-nums; }
+  .history-list { width: 100%; max-width: 870px; padding: 24px 0 20px 32px; }
+  .history-timeline { position: relative; }
+  #history-rows { display: grid; grid-template-columns: repeat(3, 256px); column-gap: 18px; row-gap: 22px; align-items: start; }
+  .history-card { position: relative; width: 256px; height: 246px; border-radius: 6px; background: #fff; overflow: visible; cursor: pointer; }
+  .history-card__left { position: relative; }
+  .history-cover { position: relative; width: 256px; height: 150px; border-radius: 6px; overflow: hidden; background: linear-gradient(140deg, hsl(var(--hue), 58%, 70%), hsl(var(--hue), 70%, 38%)); }
+  .history-cover::before { content: ""; position: absolute; width: 170px; height: 170px; border-radius: 50%; right: -38px; top: -58px; background: rgba(255,255,255,.22); }
+  .history-cover::after { content: ""; position: absolute; inset: auto -20px -70px 70px; height: 140px; border-radius: 50%; background: rgba(19, 35, 52, .16); transform: rotate(-12deg); }
+  .history-cover .cover-tag { position: absolute; left: 12px; top: 12px; z-index: 1; color: rgba(255,255,255,.92); font-size: 12px; letter-spacing: .08em; font-weight: 600; }
+  .history-cover .duration { position: absolute; right: 8px; bottom: 8px; z-index: 1; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.56); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .history-cover .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 1; background: rgba(255,255,255,.35); }
+  .history-cover .progress span { display: block; height: 100%; width: var(--progress); background: #fb7299; }
+  .history-card .title { height: 42px; margin-top: 9px; color: #18191c; font-size: 15px; line-height: 21px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .history-card .meta { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: #9499a0; font-size: 12px; }
+  .history-card .up-icon { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #9499a0; border-radius: 3px; font-size: 8px; padding: 0 2px; line-height: 13px; }
+  .history-card .watched { color: #00aeec; font-size: 12px; margin-left: auto; }
+  .checkbox-mask { position: absolute; inset: 0; z-index: 20; border-radius: 6px; cursor: pointer; background: rgba(0,0,0,.01); }
+  .checkbox-mask:hover { background: rgba(0,174,236,.045); }
+  .bili-card-checkbox { position: absolute; left: 10px; top: 10px; width: 22px; height: 22px; display: block; border: 1.5px solid rgba(255,255,255,.86); border-radius: 5px; background: rgba(24,25,28,.26); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+  .bili-card-checkbox--checked { background: #00aeec; border-color: #fff; }
+  .bili-card-checkbox--checked::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+  .checkbox-mask:hover .bili-card-checkbox { border-color: #fff; background: rgba(0,174,236,.35); }
+  .checkbox-mask:hover .bili-card-checkbox--checked { background: #00aeec; }
+  .bhbt-fixture-foot { padding: 26px 32px; color: #9499a0; font-size: 12px; }
+  .bhbt-fixture-foot code { color: #61666d; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="mock-topbar">
+    <span class="brand">bilibili</span>
+    <span>历史记录</span>
+    <span class="muted">本地夹具 · 仅供交互测试，不连接 B 站</span>
+  </div>
+  <main class="history-record">
+    <div class="history-topline">
+      <h1>历史记录</h1>
+      <span class="crumb">我的 · 历史记录</span>
+    </div>
+    <div class="history-header-actions">
+      <button type="button" class="vui_button action-btn select-all-btn">全选</button>
+      <span class="selected-tip">已经选择 <strong id="fixture-selected-count">0</strong> 条历史记录</span>
+      <button type="button" class="vui_button action-btn delete-btn">删除</button>
+      <button type="button" class="vui_button action-btn batch-manage-btn">批量管理</button>
+    </div>
+    <div class="history-list">
+      <div class="timeline history-timeline">
+        <div id="history-rows"></div>
+      </div>
+    </div>
+    <div class="bhbt-fixture-foot">测试夹具：<code>window.__fixture</code> 暴露已加载记录、勾选状态与点击计数，用于验证脚本没有触碰删除/全选/退出管理。</div>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  const fixture = {
+    cards: [],
+    selected: new Set(),
+    batchActive: false,
+    loads: 0,
+    loading: false,
+    counters: {
+      batchBtn: 0,
+      delete: 0,
+      selectAll: 0,
+      exit: 0,
+      maskClicks: 0,
+      cardOpen: 0,
+    },
+  };
+  window.__fixture = fixture;
+
+  const MAX_CARDS = 132;
+  const PAGE_SIZE = 12;
+  const rows = document.getElementById('history-rows');
+  const batchBtn = document.querySelector('.batch-manage-btn');
+  const deleteBtn = document.querySelector('.delete-btn');
+  const selectAllBtn = document.querySelector('.select-all-btn');
+  const selectedTip = document.querySelector('.selected-tip');
+  const selectedCount = document.getElementById('fixture-selected-count');
+  const authors = ['山风与海', '人间实用观察', '像素实验室', '今天也在学习', '慢慢看世界', '橘子汽水'];
+  const topics = ['从零理解浏览器渲染', '周末十分钟做一顿热饭', '一张旧照片背后的城市变化', '把复杂流程画成一张图', '晚风里的现场演奏', '小猫第一次见到雪'];
+
+  let flushQueued = false;
+  let loadTimer = 0;
+
+  function appendRecord() {
+    if (fixture.cards.length >= MAX_CARDS) return null;
+    const num = fixture.cards.length + 1;
+    const id = 'record-' + String(num).padStart(3, '0');
+    const record = { id, num };
+    fixture.cards.push(record);
+
+    const card = document.createElement('article');
+    card.className = 'history-card grid-mode';
+    card.dataset.recordId = id;
+    card.style.setProperty('--hue', String((num * 37) % 360));
+    card.style.setProperty('--progress', String(12 + (num * 13) % 78) + '%');
+    card.innerHTML =
+      '<div class="history-card__left">' +
+        '<div class="history-cover">' +
+          '<span class="cover-tag">HISTORY / ' + String(num).padStart(2, '0') + '</span>' +
+          '<span class="duration">0' + (num % 9 + 1) + ':2' + (num % 6) + ' / 1' + (num % 2) + ':30</span>' +
+          '<div class="progress"><span></span></div>' +
+        '</div>' +
+        '<div class="title">测试历史记录 ' + String(num).padStart(2, '0') + '：' + topics[num % topics.length] + '</div>' +
+        '<div class="meta"><span class="up-icon">UP</span><span>' + authors[num % authors.length] + '</span><span class="watched">已看完</span></div>' +
+      '</div>';
+    card.addEventListener('click', (event) => {
+      if (!fixture.batchActive) {
+        fixture.counters.cardOpen += 1;
+        event.preventDefault();
+      }
+    });
+    record.el = card;
+    rows.appendChild(card);
+    if (fixture.batchActive) syncCard(record);
+    return record;
+  }
+
+  function syncCard(record) {
+    const card = record.el;
+    let mask = card.querySelector('.checkbox-mask');
+    if (!fixture.batchActive) {
+      if (mask) mask.remove();
+      return;
+    }
+    if (!mask) {
+      mask = document.createElement('div');
+      mask.className = 'checkbox-mask';
+      card.appendChild(mask);
+    }
+    let box = mask.querySelector('.bili-card-checkbox');
+    if (!box) {
+      box = document.createElement('span');
+      box.className = 'bili-card-checkbox bili-card-checkbox--visible';
+      mask.appendChild(box);
+    }
+    const checked = fixture.selected.has(record.id);
+    box.className = 'bili-card-checkbox bili-card-checkbox--visible' + (checked ? ' bili-card-checkbox--checked' : '');
+    // Like Vue's captured prop, this handler keeps the state from its last render
+    // until the queued rerender updates the DOM and the handler together.
+    mask.onclick = (event) => {
+      event.stopPropagation();
+      fixture.counters.maskClicks += 1;
+      setChecked(record.id, !checked);
+    };
+  }
+
+  function scheduleFlush() {
+    if (flushQueued) return;
+    flushQueued = true;
+    queueMicrotask(() => {
+      flushQueued = false;
+      flush();
+    });
+  }
+
+  function flush() {
+    for (const record of fixture.cards) syncCard(record);
+    selectedCount.textContent = String(fixture.selected.size);
+    selectAllBtn.textContent = fixture.batchActive && fixture.cards.length > 0 && fixture.cards.every((r) => fixture.selected.has(r.id)) ? '取消全选' : '全选';
+  }
+
+  function setChecked(id, value) {
+    const had = fixture.selected.has(id);
+    if (had === value) return;
+    if (value) fixture.selected.add(id);
+    else fixture.selected.delete(id);
+    scheduleFlush();
+  }
+
+  function setBatch(next) {
+    if (fixture.batchActive === next) return;
+    fixture.batchActive = next;
+    if (!next) fixture.selected.clear();
+    batchBtn.textContent = next ? '退出管理' : '批量管理';
+    selectAllBtn.hidden = !next;
+    deleteBtn.hidden = !next;
+    selectedTip.hidden = !next;
+    flush();
+  }
+
+  batchBtn.addEventListener('click', () => {
+    fixture.counters.batchBtn += 1;
+    if (fixture.batchActive) fixture.counters.exit += 1;
+    setBatch(!fixture.batchActive);
+  });
+
+  deleteBtn.addEventListener('click', () => {
+    fixture.counters.delete += 1;
+  });
+
+  selectAllBtn.addEventListener('click', () => {
+    fixture.counters.selectAll += 1;
+    const allChecked = fixture.cards.length > 0 && fixture.cards.every((r) => fixture.selected.has(r.id));
+    fixture.selected.clear();
+    if (!allChecked) fixture.cards.forEach((r) => fixture.selected.add(r.id));
+    flush();
+  });
+
+  function loadMoreNow(count) {
+    const take = Math.min(count || PAGE_SIZE, MAX_CARDS - fixture.cards.length);
+    for (let i = 0; i < take; i += 1) appendRecord();
+    flush();
+    return take;
+  }
+
+  function requestMore() {
+    if (fixture.loading || fixture.cards.length >= MAX_CARDS) return;
+    fixture.loading = true;
+    fixture.loads += 1;
+    loadTimer = setTimeout(() => {
+      fixture.loading = false;
+      loadTimer = 0;
+      loadMoreNow(PAGE_SIZE);
+    }, 160);
+  }
+
+  window.addEventListener('scroll', () => {
+    const doc = document.documentElement;
+    if (window.scrollY + window.innerHeight >= doc.scrollHeight - 280) requestMore();
+  }, { passive: true });
+
+  fixture.loadMoreNow = loadMoreNow;
+  fixture.getSelected = () => fixture.cards.filter((r) => fixture.selected.has(r.id)).map((r) => r.num);
+  fixture.getIds = () => fixture.cards.map((r) => r.id);
+  fixture.isSelected = (id) => fixture.selected.has(id);
+  fixture.nativeSetChecked = (id, value) => setChecked(id, value);
+  fixture.sortSelected = () => fixture.getSelected().slice().sort((a, b) => a - b);
+  fixture.resetCounters = () => {
+    for (const key of Object.keys(fixture.counters)) fixture.counters[key] = 0;
+  };
+  fixture.cardById = (id) => fixture.cards.find((r) => r.id === id);
+  fixture.cardAt = (zeroBasedIndex) => fixture.cards[zeroBasedIndex];
+
+  for (let i = 0; i < 36; i += 1) appendRecord();
+  flush();
+})();
+</script>
+</body>
+</html>
