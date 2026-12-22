@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         B站历史记录批量切换
+// @name         B站历史记录批量框选
 // @namespace    https://github.com/juliansy/bili-history-batch-toggle
-// @version      1.2.1
+// @version      1.2.2
 // @description  在 B 站历史记录页的批量管理里，用矩形框选或起止范围快速切换原生勾选状态；停止或 Esc 可清空全部已选重来，不自动删除，不联网。
 // @author       Julian (juliansy)
 // @license      MIT
@@ -341,13 +341,13 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
 
   const PANEL_HTML = `
 <div id="bhbt-overlay" aria-hidden="true"><div id="bhbt-marquee"></div></div>
-<aside id="bhbt-panel" role="region" aria-label="历史记录批量切换" hidden>
+<aside id="bhbt-panel" role="region" aria-label="历史记录批量框选" hidden>
   <div class="bhbt-heading" title="按住标题栏可拖动面板">
     <span class="bhbt-drag-grip" aria-hidden="true"></span>
     <span class="bhbt-heading-icon" aria-hidden="true">
       <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="6.2" height="6.2" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11.3" y="2.5" width="6.2" height="6.2" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="11.3" width="6.2" height="6.2" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M11.6 14.3l1.7 1.7 3.1-3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </span>
-    <h2>历史批量切换</h2>
+    <h2>历史批量框选</h2>
     <div class="bhbt-count" title="当前页面中已勾选的历史记录数量">已选 <strong id="bhbt-selected-count">0</strong> 条</div>
   </div>
   <p class="bhbt-safety">仅切勾选 · 停止/Esc 清空已选 · 不代删</p>
@@ -371,9 +371,9 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
     <button type="button" id="bhbt-collapse" class="bhbt-collapse" title="收起为小标签，保持当前模式与预览">收起</button>
   </div>
 </aside>
-<button type="button" id="bhbt-tab" aria-label="展开历史批量切换面板" title="展开历史批量切换面板" hidden>
+<button type="button" id="bhbt-tab" aria-label="展开历史批量框选面板" title="展开历史批量框选面板" hidden>
   <svg class="bhbt-tab-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.6" y="3.2" width="14.8" height="13.6" rx="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M2.8 7.8h14.4M7.8 7.8v8.8" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 11h4M10.8 13.8h2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-  <span class="bhbt-tab-text">批量切换</span>
+  <span class="bhbt-tab-text">批量框选</span>
 </button>
 `;
 
@@ -872,7 +872,7 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
           preview = previewText(state.previewSummary, '候选');
         }
       } else {
-        hint = '拖框批量切换，收缩实时撤销候选；单击切单张，拖到上下边缘自动滚动。停止/Esc 会退出并清空已选。';
+        hint = '拖框批量勾选，收缩实时撤销候选；单击切单张，拖到上下边缘自动滚动。停止/Esc 会退出并清空已选。';
       }
     } else if (state.mode === 'range') {
       if (state.applied) {
@@ -1050,7 +1050,7 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
       state.busy = null;
       refreshSelectedCount();
       setNotice('error', '停止时未能清空勾选，请刷新页面后手动检查。');
-      console.error('[B站历史批量切换]', error);
+      console.error('[B站历史记录批量框选]', error);
       renderUI();
     }
   }
@@ -1627,7 +1627,7 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
       state.previewSummary = null;
       refreshSelectedCount();
       setNotice('error', '切换时发生脚本错误，请刷新页面后重试。');
-      console.error('[B站历史批量切换]', error);
+      console.error('[B站历史记录批量框选]', error);
       renderUI();
     }
   }
@@ -1681,7 +1681,7 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
       state.applied = null;
       refreshSelectedCount();
       setNotice('error', '切换时发生脚本错误，请刷新页面后检查勾选状态。');
-      console.error('[B站历史批量切换]', error);
+      console.error('[B站历史记录批量框选]', error);
       applyRangeMarks();
       renderUI();
     }
@@ -1744,7 +1744,7 @@ html.bhbt-range-mode .history-list * { cursor: pointer !important; user-select: 
       state.hover = null;
       refreshSelectedCount();
       setNotice('error', '撤回时发生脚本错误，请刷新页面后检查勾选状态。');
-      console.error('[B站历史批量切换]', error);
+      console.error('[B站历史记录批量框选]', error);
       applyRangeMarks();
       renderUI();
     }

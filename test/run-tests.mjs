@@ -195,7 +195,7 @@ test('面板仅在原生批量管理中出现；首次进入自动启用矩形�
   assert.equal(ui.rectActive, true);
   assert.equal(ui.rangeActive, false);
   assert.equal(ui.stopDisabled, false);
-  assert.match(ui.hint, /拖框批量切换/);
+  assert.match(ui.hint, /拖框批量勾选/);
   assert.equal(ui.selectedCount, '0');
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('bhbt-rect-mode')), true);
   assert.equal(await page.locator('.checkbox-mask').count(), 36);

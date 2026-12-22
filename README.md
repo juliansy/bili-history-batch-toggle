@@ -1,4 +1,4 @@
-# B站历史记录批量切换
+# B站历史记录批量框选
 
 [安装脚本](https://raw.githubusercontent.com/juliansy/bili-history-batch-toggle/main/bili-history-batch-toggle.user.js) · [问题反馈](https://github.com/juliansy/bili-history-batch-toggle/issues) · [MIT 许可证](LICENSE)
 
